@@ -1,0 +1,39 @@
+services:
+  carte_vis_num_app:
+    build:
+      context: ./carte_vis_num_back
+      dockerfile: dockerfile
+    container_name: carte_vis_num_app
+    restart: unless-stopped
+    ports:
+      - "8105:8000"
+    volumes:
+      - ./carte_vis_num_back:/var/www
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres-core
+      DB_PORT: 5432
+      DB_DATABASE: carte_vis_num_db
+      DB_USERNAME: carte_vis_num_user
+      DB_PASSWORD: salma123
+    networks:
+      - nomadecloud-net
+
+  carte_vis_num_front:
+    build:
+      context: ./carte_vis_num_front
+      dockerfile: dockerfile
+    container_name: carte_vis_num_front
+    restart: unless-stopped
+    ports:
+      - "8106:80"
+    depends_on:
+      - carte_vis_num_app
+    networks:
+      - nomadecloud-net
+
+networks:
+  nomadecloud-net:
+    external: true
