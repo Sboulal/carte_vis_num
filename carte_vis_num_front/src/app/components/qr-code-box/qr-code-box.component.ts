@@ -23,10 +23,6 @@ import { CommonModule } from '@angular/common';
       >
         Télécharger QR
       </a>
-      <app-qr-code-box
-  [value]="getPublicUrl(c.slug)"
-  [fileName]="'carte-' + c.slug"
-/>
     </div>
   `,
 })
