@@ -2,21 +2,43 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        // 1. Compte Utilisateur individuel (test principal /dashboard)
+        $user = User::updateOrCreate(
+            ['email' => 'user@spherecard.ma'],
+            [
+                'name'     => 'Salma Utilisateur',
+                'password' => Hash::make('Password123!'),
+            ]
+        );
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        // 2. Compte Espace Entreprise
+        $entrepriseUser = User::updateOrCreate(
+            ['email' => 'entreprise@spherecard.ma'],
+            [
+                'name'     => 'Sphere Bleue Entreprise',
+                'password' => Hash::make('Password123!'),
+            ]
+        );
+
+        // 3. Compte Administration générale
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@spherecard.ma'],
+            [
+                'name'     => 'Admin SphèreCard',
+                'password' => Hash::make('Admin123!'),
+            ]
+        );
+
+        // ملاحظة: إذا كان جدول users فيه عمود role أو espace، تقدر تزيدو هنا مثلاً:
+        // 'role' => 'user' / 'entreprise' / 'admin'
+        unset($user, $entrepriseUser, $admin);
     }
 }
