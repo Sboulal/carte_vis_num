@@ -1,0 +1,513 @@
+<div class="sc-page" [dir]="lang === 'ar' ? 'rtl' : 'ltr'">
+  <!-- Dashboard Background Illustration -->
+  <div class="sc-bg-illustration" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Glow circles -->
+      <circle cx="1180" cy="140" r="300" fill="url(#scDashGlowA)" />
+      <circle cx="200" cy="460" r="260" fill="url(#scDashGlowB)" />
+
+      <!-- Subtle grid lines -->
+      <g stroke="#4F46E5" stroke-opacity="0.06" stroke-width="1">
+        <line x1="0" y1="180" x2="1440" y2="180" />
+        <line x1="0" y1="360" x2="1440" y2="360" />
+        <line x1="0" y1="540" x2="1440" y2="540" />
+        <line x1="360" y1="0" x2="360" y2="900" />
+        <line x1="720" y1="0" x2="720" y2="900" />
+        <line x1="1080" y1="0" x2="1080" y2="900" />
+      </g>
+
+      <!-- NFC Card + Waves -->
+      <rect
+        x="1050"
+        y="85"
+        width="250"
+        height="155"
+        rx="22"
+        fill="#FFFFFF"
+        fill-opacity="0.45"
+        stroke="#4F46E5"
+        stroke-opacity="0.22"
+        stroke-width="1.8"
+        transform="rotate(6 1050 85)"
+      />
+      <path
+        d="M1160 162C1176 146 1204 146 1220 162"
+        stroke="#4F46E5"
+        stroke-opacity="0.32"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M1148 150C1170 128 1210 128 1232 150"
+        stroke="#4F46E5"
+        stroke-opacity="0.22"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M1136 138C1164 110 1216 110 1244 138"
+        stroke="#4F46E5"
+        stroke-opacity="0.14"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+
+      <defs>
+        <radialGradient id="scDashGlowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1180 140) rotate(90) scale(300)">
+          <stop stop-color="#4F46E5" stop-opacity="0.18" />
+          <stop offset="1" stop-color="#4F46E5" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="scDashGlowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(200 460) rotate(90) scale(260)">
+          <stop stop-color="#6366F1" stop-opacity="0.14" />
+          <stop offset="1" stop-color="#6366F1" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- Shared User Header -->
+  <app-user-header
+    [slug]="carte?.slug || ''"
+    [(lang)]="lang"
+    [viewPublicCardLabel]="ui.viewPublicCard"
+    [logoutLabel]="ui.logout"
+    [navItems]="[
+      { label: ui.tabProfile, route: '/dashboard', exact: true, icon: 'profile' },
+      { label: ui.tabNfcDocs, route: '/mes-cartes-nfc', icon: 'nfc' },
+      { label: ui.tabNetworking, route: '/networking', icon: 'networking' },
+      { label: 'Abonnements & Commandes', route: '/abonnements', icon: 'billing' }
+    ]"
+    (logout)="logout()"
+  ></app-user-header>
+
+  <main class="sc-container">
+    <div class="sc-hero">
+      <div class="sc-pill">
+        <span class="sc-pill-dot"></span>
+        <span>{{ ui.spaceBadge }}</span>
+      </div>
+      <h1 class="sc-hero-title">
+        {{ ui.welcome }}, {{ carte.prenom || 'Utilisateur' }}
+      </h1>
+      <p class="sc-hero-sub">
+        {{ ui.subtitle }}
+      </p>
+    </div>
+
+    <div class="sc-kpi-grid">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-label">{{ ui.statVisits }}</div>
+        <div class="sc-kpi-value sc-kpi-value--primary">
+          {{ carte.visits_count ?? 128 }}
+        </div>
+      </div>
+
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-label">{{ ui.statContacts }}</div>
+        <div class="sc-kpi-value">
+          {{ contacts.length || carte.contacts_count || 0 }}
+        </div>
+      </div>
+
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-label">{{ ui.statNfc }}</div>
+        <div
+          class="sc-kpi-status"
+          [class.is-active]="carte.nfc_active"
+          [class.is-inactive]="!carte.nfc_active"
+        >
+          <span class="sc-status-dot"></span>
+          <span>{{ carte.nfc_active ? ui.nfcActive : ui.nfcInactive }}</span>
+        </div>
+      </div>
+
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-label">{{ ui.statDocs }}</div>
+        <div class="sc-kpi-value">
+          {{ documents.length }}
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-tabs-wrap">
+      <button
+        type="button"
+        (click)="activeTab = 'profile'"
+        [class]="activeTab === 'profile' ? 'sc-mode-pill sc-mode-pill--active' : 'sc-mode-pill sc-mode-pill--idle'"
+      >
+        {{ ui.tabProfile }}
+      </button>
+      <button
+        type="button"
+        (click)="activeTab = 'nfc_docs'"
+        [class]="activeTab === 'nfc_docs' ? 'sc-mode-pill sc-mode-pill--active' : 'sc-mode-pill sc-mode-pill--idle'"
+      >
+        {{ ui.tabNfcDocs }}
+      </button>
+      <button
+        type="button"
+        (click)="activeTab = 'networking'"
+        [class]="activeTab === 'networking' ? 'sc-mode-pill sc-mode-pill--active' : 'sc-mode-pill sc-mode-pill--idle'"
+      >
+        {{ ui.tabNetworking }}
+      </button>
+    </div>
+
+    <div *ngIf="statusMsg" class="sc-alert-success">
+      {{ statusMsg }}
+    </div>
+
+    <div class="sc-main-grid">
+      <div>
+        <!-- TAB 1: PROFILE -->
+        <div *ngIf="activeTab === 'profile'" class="sc-panel">
+          <div class="sc-panel-header">
+            <div>
+              <div class="sc-panel-kicker">Carte numérique</div>
+              <h2 class="sc-panel-title">{{ ui.profileSection }}</h2>
+            </div>
+            <span class="sc-slug-pill">/carte/{{ carte.slug }}</span>
+          </div>
+
+          <form (ngSubmit)="saveCarte()">
+            <div class="sc-form-section">
+              <div class="sc-section-title">
+                <span>Identité &amp; poste</span>
+                <span class="sc-section-hint">Affiché en haut de la carte</span>
+              </div>
+
+              <div class="sc-form-grid">
+                <div>
+                  <label class="sc-label">{{ ui.firstName }}</label>
+                  <input type="text" [(ngModel)]="carte.prenom" name="prenom" class="sc-input" placeholder="Ex: Youssef" required />
+                </div>
+
+                <div>
+                  <label class="sc-label">{{ ui.lastName }}</label>
+                  <input type="text" [(ngModel)]="carte.nom" name="nom" class="sc-input" placeholder="Ex: Benali" required />
+                </div>
+
+                <div class="sc-col-span-2">
+                  <label class="sc-label">{{ ui.role }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">💼</span>
+                    <input
+                      type="text"
+                      [(ngModel)]="carte.fonction"
+                      name="fonction"
+                      class="sc-input sc-input--with-prefix"
+                      placeholder="Ex: Consultant Produit & Digital"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sc-form-section">
+              <div class="sc-section-title">
+                <span>Entreprise &amp; coordonnées</span>
+                <span class="sc-section-hint">Appel direct &amp; export .VCF</span>
+              </div>
+
+              <div class="sc-form-grid">
+                <div>
+                  <label class="sc-label">{{ ui.companyName }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">🏢</span>
+                    <input type="text" [(ngModel)]="carte.entreprise_nom" name="entreprise_nom" class="sc-input sc-input--with-prefix" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sc-label">{{ ui.companyActivity }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">⚡</span>
+                    <input type="text" [(ngModel)]="carte.entreprise_activite" name="entreprise_activite" class="sc-input sc-input--with-prefix" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sc-label">{{ ui.phone }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">📞</span>
+                    <input type="text" [(ngModel)]="carte.telephone" name="telephone" class="sc-input sc-input--with-prefix" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sc-label">Email</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">✉️</span>
+                    <input type="email" [(ngModel)]="carte.email" name="email" class="sc-input sc-input--with-prefix" />
+                  </div>
+                </div>
+
+                <div class="sc-col-span-2">
+                  <label class="sc-label">{{ ui.address }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">📍</span>
+                    <input type="text" [(ngModel)]="carte.adresse" name="adresse" class="sc-input sc-input--with-prefix" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sc-form-section">
+              <div class="sc-section-title">
+                <span>Liens &amp; réseaux</span>
+                <span class="sc-section-hint">Boutons d'action rapide</span>
+              </div>
+
+              <div class="sc-form-grid">
+                <div>
+                  <label class="sc-label">{{ ui.whatsapp }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">💬</span>
+                    <input type="text" [(ngModel)]="carte.whatsapp" name="whatsapp" class="sc-input sc-input--with-prefix" placeholder="https://wa.me/..." />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sc-label">LinkedIn</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">🔗</span>
+                    <input type="text" [(ngModel)]="carte.linkedin" name="linkedin" class="sc-input sc-input--with-prefix" placeholder="https://linkedin.com/in/..." />
+                  </div>
+                </div>
+
+                <div class="sc-col-span-2">
+                  <label class="sc-label">{{ ui.website }}</label>
+                  <div class="sc-input-wrap">
+                    <span class="sc-input-prefix">🌐</span>
+                    <input type="text" [(ngModel)]="carte.site_web" name="site_web" class="sc-input sc-input--with-prefix" placeholder="https://..." />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sc-form-section">
+              <div class="sc-section-title">
+                <span>Visuels &amp; présentation</span>
+                <span class="sc-section-hint">PNG, JPG ou WebP</span>
+              </div>
+
+              <div class="sc-media-grid">
+                <div>
+                  <label class="sc-label">{{ ui.photoUpload }}</label>
+                  <div class="sc-file-card">
+                    <div class="sc-file-thumb">
+                      <img *ngIf="photoPreview || carte.photo; else photoIcon" [src]="photoPreview || carte.photo" alt="Photo" />
+                      <ng-template #photoIcon>👤</ng-template>
+                    </div>
+                    <div class="sc-file-body">
+                      <input type="file" accept="image/*" (change)="onFileSelected($event, 'photo')" class="sc-file-input" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sc-label">{{ ui.logoUpload }}</label>
+                  <div class="sc-file-card">
+                    <div class="sc-file-thumb">
+                      <img *ngIf="logoPreview || carte.logo; else logoIcon" [src]="logoPreview || carte.logo" alt="Logo" />
+                      <ng-template #logoIcon>🏢</ng-template>
+                    </div>
+                    <div class="sc-file-body">
+                      <input type="file" accept="image/*" (change)="onFileSelected($event, 'logo')" class="sc-file-input" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="sc-label">{{ ui.bio }}</label>
+                <textarea [(ngModel)]="carte.presentation" name="presentation" class="sc-textarea"></textarea>
+              </div>
+            </div>
+
+            <div class="sc-form-footer">
+              <span class="sc-char-count">
+                {{ (carte.presentation || '').length }} caractères
+              </span>
+
+              <button type="submit" [disabled]="saving" class="sc-btn-primary-saas">
+                {{ saving ? ui.saving : ui.saveBtn }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 2: NFC & DOCS -->
+        <div *ngIf="activeTab === 'nfc_docs'">
+          <div class="sc-panel">
+            <h2 class="sc-panel-title sc-mb-xs">{{ ui.nfcTitle }}</h2>
+            <p class="sc-panel-desc">{{ ui.nfcDesc }}</p>
+
+            <div class="sc-form-grid sc-items-end">
+              <div>
+                <label class="sc-label">{{ ui.nfcUidLabel }}</label>
+                <input type="text" [(ngModel)]="carte.nfc_uid" name="nfc_uid" class="sc-input" />
+              </div>
+              <div class="sc-btn-group">
+                <button type="button" (click)="associateNfc()" class="sc-btn-primary-saas sc-btn--md">
+                  {{ ui.associateNfc }}
+                </button>
+                <button type="button" (click)="toggleNfc()" class="sc-btn-ghost-saas sc-btn--md">
+                  {{ carte.nfc_active ? ui.disableNfc : ui.enableNfc }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-panel">
+            <h2 class="sc-panel-title sc-mb-md">{{ ui.docsTitle }}</h2>
+
+            <div class="sc-form-grid sc-items-end sc-mb-md">
+              <div>
+                <label class="sc-label">{{ ui.docName }}</label>
+                <input type="text" [(ngModel)]="newDocTitle" name="newDocTitle" class="sc-input" />
+              </div>
+              <div>
+                <label class="sc-label">{{ ui.docFile }}</label>
+                <input type="file" accept="application/pdf" (change)="onPdfSelected($event)" class="sc-input" />
+              </div>
+              <div>
+                <button type="button" (click)="uploadDocument()" class="sc-btn-primary-saas sc-btn--md">
+                  {{ ui.addDoc }}
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="documents.length > 0; else noDocs" class="sc-list-stack">
+              <div *ngFor="let doc of documents" class="sc-list-item">
+                <span class="sc-list-item-title">📄 {{ doc.titre }}</span>
+                <div class="sc-btn-group">
+                  <a [href]="doc.url" target="_blank" class="sc-btn-ghost-saas sc-btn--xs">{{ ui.open }}</a>
+                  <button type="button" (click)="deleteDocument(doc.id)" class="sc-btn-danger-saas sc-btn--xs">
+                    {{ ui.delete }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noDocs>
+              <p class="sc-empty-text">{{ ui.noDocs }}</p>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- TAB 3: NETWORKING -->
+        <div *ngIf="activeTab === 'networking'" class="sc-panel">
+          <div class="sc-panel-header">
+            <div>
+              <h2 class="sc-panel-title">{{ ui.netTitle }}</h2>
+              <p class="sc-panel-desc sc-mt-xs">{{ ui.netDesc }}</p>
+            </div>
+            <button type="button" (click)="exportContactsCsv()" class="sc-btn-ghost-saas sc-btn--sm">
+              {{ ui.exportContacts }}
+            </button>
+          </div>
+
+          <div class="sc-form-grid sc-mb-md">
+            <div>
+              <label class="sc-label">{{ ui.contactName }}</label>
+              <input type="text" [(ngModel)]="newContact.nom_complet" name="c_nom" class="sc-input" />
+            </div>
+            <div>
+              <label class="sc-label">{{ ui.phone }}</label>
+              <input type="text" [(ngModel)]="newContact.telephone" name="c_tel" class="sc-input" />
+            </div>
+            <div>
+              <label class="sc-label">Email</label>
+              <input type="email" [(ngModel)]="newContact.email" name="c_email" class="sc-input" />
+            </div>
+            <div>
+              <label class="sc-label">{{ ui.companyName }}</label>
+              <input type="text" [(ngModel)]="newContact.entreprise" name="c_ent" class="sc-input" />
+            </div>
+            <div>
+              <label class="sc-label">{{ ui.reminderDate }}</label>
+              <input type="date" [(ngModel)]="newContact.rappel_date" name="c_rappel" class="sc-input" />
+            </div>
+            <div>
+              <label class="sc-label">{{ ui.note }}</label>
+              <input type="text" [(ngModel)]="newContact.note" name="c_note" class="sc-input" />
+            </div>
+          </div>
+
+          <button type="button" (click)="addContact()" class="sc-btn-primary-saas sc-btn--md sc-mb-lg">
+            {{ ui.addContact }}
+          </button>
+
+          <div *ngIf="contacts.length > 0; else noContacts" class="sc-list-stack">
+            <div *ngFor="let c of contacts" class="sc-list-item">
+              <div>
+                <div class="sc-list-item-title">{{ c.nom_complet }}</div>
+                <div class="sc-list-item-sub">
+                  {{ c.entreprise || '' }} • {{ c.telephone || '' }} • {{ c.email || '' }}
+                </div>
+                <div *ngIf="c.note" class="sc-list-item-note">
+                  📝 {{ c.note }}
+                </div>
+              </div>
+              <div *ngIf="c.rappel_date" class="sc-reminder-badge">
+                ⏰ {{ c.rappel_date }}
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noContacts>
+            <p class="sc-empty-text">{{ ui.noContacts }}</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- RIGHT STICKY PREVIEW -->
+      <div class="sc-preview-sticky">
+        <div class="sc-preview-panel">
+          <div class="sc-preview-header">
+            <div>
+              <div class="sc-panel-kicker">{{ ui.livePreview }}</div>
+              <div class="sc-preview-name">
+                {{ carte.prenom || 'Prénom' }} {{ carte.nom || 'Nom' }}
+              </div>
+              <div class="sc-preview-role">
+                {{ carte.fonction || ui.defaultRole }}
+              </div>
+            </div>
+
+            <div class="sc-preview-avatar">
+              <img *ngIf="photoPreview || carte.photo; else initialsTpl" [src]="photoPreview || carte.photo" alt="Avatar" />
+              <ng-template #initialsTpl>
+                {{ (carte.prenom?.[0] || 'U') + (carte.nom?.[0] || 'C') }}
+              </ng-template>
+            </div>
+          </div>
+
+          <p *ngIf="carte.presentation" class="sc-preview-bio">
+            {{ carte.presentation }}
+          </p>
+
+          <div class="sc-qr-box">
+            <img
+              [src]="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeUrl(publicCardUrl)"
+              alt="QR Code Carte Numérique"
+              class="sc-qr-img"
+            />
+            <div class="sc-qr-url">
+              {{ publicCardUrl }}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="downloadVcf()"
+            class="sc-btn-primary-saas sc-btn--full"
+          >
+            {{ ui.downloadVcf }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
